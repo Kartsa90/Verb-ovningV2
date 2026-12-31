@@ -1,0 +1,179 @@
+<!doctype html>
+<html lang="sv">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Verbövning</title>
+<meta name="claude:search" content="Övningsapp för svenska verbböjningar. Man skriver verbformerna, får dem rättade och kan slå upp alla verb i en tabell. Verbträning, oregelbundna verb, konjugation.">
+<style>
+:root{--bg:#eef3f1;--card:#fff;--ink:#14302b;--mute:#55706a;--line:#c5d5d0;--acc:#1f6f5c;--on:#fff;--ok:#1d7a3a;--no:#b3352b;color-scheme:light;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#10201d;--card:#182d29;--ink:#e3efeb;--mute:#97b3ac;--line:#31504a;--acc:#6fd0b4;--on:#0c2b23;--ok:#7bd991;--no:#ff9a8f;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#10201d;--card:#182d29;--ink:#e3efeb;--mute:#97b3ac;--line:#31504a;--acc:#6fd0b4;--on:#0c2b23;--ok:#7bd991;--no:#ff9a8f;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.5 system-ui,sans-serif}
+main{max-width:34rem;margin:auto;padding:1.25rem 1rem 3rem}
+h1{font:600 1.5rem Georgia,serif;margin:0 0 1rem}
+nav,.row{display:flex;gap:.5rem;flex-wrap:wrap;align-items:center}
+button,input{font:inherit;border-radius:.5rem;border:1px solid var(--line);padding:.55rem .8rem;background:var(--card);color:var(--ink)}
+button{cursor:pointer}
+button[aria-pressed=true],.main{background:var(--acc);color:var(--on);border-color:var(--acc)}
+:focus-visible{outline:3px solid var(--acc);outline-offset:2px}
+.verb{font:italic 2.8rem Georgia,serif;margin:1.5rem 0 0;overflow-wrap:anywhere}
+#tr{margin:0 0 1rem;line-height:1.35}
+#tr [lang=th]{font-style:normal}
+label{display:block;margin-bottom:.8rem;color:var(--mute)}
+input{display:block;width:100%}
+small{display:block;min-height:1.5em}
+.ok{color:var(--ok)}.no{color:var(--no)}
+.mute{color:var(--mute)}
+.wrap{overflow-x:auto}table{border-collapse:collapse;width:100%}
+td,th{text-align:left;padding:.4rem .6rem .4rem 0;border-bottom:1px solid var(--line)}
+details{margin-top:2rem}
+</style>
+</head>
+<body>
+<main>
+<h1>Verbövning</h1>
+<nav id="groups" aria-label="Välj verbgrupp"></nav>
+<div class="verb" id="verb"></div>
+<p class="verb" id="tr"></p>
+<form id="f" autocomplete="off">
+<div id="fields"></div>
+<p id="grp" aria-live="polite"></p>
+<div class="row"><button class="main" id="go">Rätta</button><button type="button" id="show">Visa svaret</button></div>
+</form>
+<p class="mute" id="score" aria-live="polite"></p>
+<p><button type="button" id="dl" hidden>Spara felen som Word-fil</button></p>
+<details><summary>Alla verb</summary><div class="wrap"><table id="table"></table></div></details>
+</main>
+<script>
+const L={
+"Svenska":{h:["infinitiv","presens","preteritum","supinum"],v:"tala,talar,talade,talat;köpa,köper,köpte,köpt;bo,bor,bodde,bott;vara,är,var,varit;ha,har,hade,haft;gå,går,gick,gått;få,får,fick,fått;göra,gör,gjorde,gjort;se,ser,såg,sett;ta,tar,tog,tagit;komma,kommer,kom,kommit;skriva,skriver,skrev,skrivit;dricka,dricker,drack,druckit;ligga,ligger,låg,legat;lägga,lägger,lade/la,lagt;sitta,sitter,satt,suttit;sätta,sätter,satte,satt;veta,vet,visste,vetat;säga,säger,sade/sa,sagt;sova,sover,sov,sovit;stå,står,stod,stått;bli,blir,blev,blivit;ge,ger,gav,gett/givit;dra,drar,drog,dragit;slå,slår,slog,slagit;springa,springer,sprang,sprungit;bära,bär,bar,burit;skära,skär,skar,skurit;flyga,flyger,flög,flugit;frysa,fryser,frös,frusit;bjuda,bjuder,bjöd,bjudit;välja,väljer,valde,valt;sälja,säljer,sålde,sålt;kunna,kan,kunde,kunnat;vilja,vill,ville,velat;läsa,läser,läste,läst;köra,kör,körde,kört;le,ler,log,lett;heta,heter,hette,hetat;arbeta,arbetar,arbetade,arbetat;öppna,öppnar,öppnade,öppnat;ringa,ringer,ringde,ringt;stänga,stänger,stängde,stängt;tro,tror,trodde,trott;sy,syr,sydde,sytt;binda,binder,band,bundit;bita,biter,bet,bitit;brinna,brinner,brann,brunnit;brista,brister,brast,brustit;bryta,bryter,bröt,brutit;driva,driver,drev,drivit;falla,faller,föll,fallit;fara,far,for,farit;finna,finner,fann,funnit;flyta,flyter,flöt,flutit;försvinna,försvinner,försvann,försvunnit;gripa,griper,grep,gripit;gråta,gråter,grät,gråtit;hinna,hinner,hann,hunnit;hugga,hugger,högg,huggit;hålla,håller,höll,hållit;kliva,kliver,klev,klivit;knyta,knyter,knöt,knutit;krypa,kryper,kröp,krupit;ljuga,ljuger,ljög,ljugit;låta,låter,lät,låtit;njuta,njuter,njöt,njutit;rida,rider,red,ridit;rinna,rinner,rann,runnit;riva,river,rev,rivit;ryta,ryter,röt,rutit;sjunga,sjunger,sjöng,sjungit;sjunka,sjunker,sjönk,sjunkit;skina,skiner,sken,skinit;skjuta,skjuter,sköt,skjutit;skrika,skriker,skrek,skrikit;slippa,slipper,slapp,sluppit;slita,sliter,slet,slitit;snyta,snyter,snöt,snutit;spricka,spricker,sprack,spruckit;sticka,sticker,stack,stuckit;stiga,stiger,steg,stigit;stjäla,stjäl,stal,stulit;suga,suger,sög,sugit;svika,sviker,svek,svikit;tiga,tiger,teg,tigit;vika,viker,vek,vikit;vinna,vinner,vann,vunnit;vrida,vrider,vred,vridit;äta,äter,åt,ätit"}};
+const $=id=>document.getElementById(id);
+const T={};
+"tala,speak,พูด;köpa,buy,ซื้อ;bo,live (reside),อาศัยอยู่;vara,be,เป็น / อยู่;ha,have,มี;gå,walk / go,เดิน / ไป;få,get / may,ได้รับ / ได้รับอนุญาต;göra,do / make,ทำ;se,see,เห็น;ta,take,เอา / หยิบ;komma,come,มา;skriva,write,เขียน;dricka,drink,ดื่ม;ligga,lie,นอน / ตั้งอยู่;lägga,lay / put,วาง;sitta,sit,นั่ง;sätta,set / put,วาง / ตั้ง;veta,know,รู้;säga,say,พูด / บอก;sova,sleep,นอนหลับ;stå,stand,ยืน;bli,become,กลายเป็น;ge,give,ให้;dra,pull,ดึง;slå,hit,ตี;springa,run,วิ่ง;bära,carry,ถือ / แบก;skära,cut,ตัด / หั่น;flyga,fly,บิน;frysa,freeze / be cold,แช่แข็ง / หนาว;bjuda,invite / offer,เชิญ / เลี้ยง;välja,choose,เลือก;sälja,sell,ขาย;kunna,can / know how,สามารถ;vilja,want,ต้องการ;läsa,read,อ่าน;köra,drive,ขับ;le,smile,ยิ้ม;heta,be called,ชื่อว่า;arbeta,work,ทำงาน;öppna,open,เปิด;ringa,call (phone),โทร;stänga,close,ปิด;tro,believe,เชื่อ;sy,sew,เย็บ;binda,tie / bind,ผูก / มัด;bita,bite,กัด;brinna,burn,ไหม้;brista,burst,แตก / ขาด;bryta,break,หัก;driva,drive / run,ขับเคลื่อน / ดำเนินการ;falla,fall,ตก / ล้ม;fara,go / travel,เดินทาง;finna,find,พบ;flyta,float,ลอย;försvinna,disappear,หายไป;gripa,seize / arrest,จับ;gråta,cry,ร้องไห้;hinna,have time,ทำทัน;hugga,chop,ฟัน / สับ;hålla,hold,ถือ / จับไว้;kliva,step,ก้าว;knyta,tie,ผูก;krypa,crawl,คลาน;ljuga,tell a lie,โกหก;låta,sound / let,ฟังดู / ปล่อยให้;njuta,enjoy,เพลิดเพลิน;rida,ride (a horse),ขี่ม้า;rinna,flow,ไหล;riva,tear / demolish,ฉีก / รื้อ;ryta,roar,คำราม;sjunga,sing,ร้องเพลง;sjunka,sink,จม;skina,shine,ส่องแสง;skjuta,shoot / push,ยิง / ดัน;skrika,scream,กรีดร้อง;slippa,not have to,ไม่ต้อง;slita,tear / toil,ดึงขาด / ตรากตรำ;snyta,blow (nose),สั่งน้ำมูก;spricka,crack,ร้าว;sticka,sting / leave,ต่อย / ออกไป;stiga,rise / step,ขึ้น / ก้าว;stjäla,steal,ขโมย;suga,suck,ดูด;svika,let down,ทำให้ผิดหวัง;tiga,keep silent,นิ่งเงียบ;vika,fold,พับ;vinna,win,ชนะ;vrida,twist / turn,บิด / หมุน;äta,eat,กิน".split(";").forEach(x=>{const [v,en,th]=x.split(",");T[v]=[en,th]});
+const G={"Grupp 1":"tala,arbeta,öppna","Grupp 2a":"ringa,stänga,köra","Grupp 2b":"köpa,läsa","Grupp 3":"bo,tro,sy","Grupp 4 (starka)":"gå,få,se,ta,komma,skriva,dricka,ligga,sitta,sova,stå,bli,ge,dra,slå,springa,bära,skära,flyga,frysa,bjuda,le,binda,bita,brinna,brista,bryta,driva,falla,fara,finna,flyta,försvinna,gripa,gråta,hinna,hugga,hålla,kliva,knyta,krypa,ljuga,låta,njuta,rida,rinna,riva,ryta,sjunga,sjunka,skina,skjuta,skrika,slippa,slita,snyta,spricka,sticka,stiga,stjäla,suga,svika,tiga,vika,vinna,vrida,äta","Oregelbundna":"vara,ha,göra,lägga,sätta,veta,säga,välja,sälja,kunna,vilja,heta"};
+const grp=v=>Object.keys(G).find(g=>G[g].split(",").includes(v));
+let lang="Svenska",group="Alla",cur,deck=[],done,dirty,right=0,total=0,missed=[];
+const F="Mina vanligaste fel";
+let err={},downloads=null;
+try{err=JSON.parse(localStorage.getItem("verbfel"))||{}}catch(e){}
+const fel=a=>a.filter(r=>err[r[0]]).sort((x,y)=>err[y[0]]-err[x[0]]).slice(0,15);
+const list=()=>{const a=L[lang].v.split(";").map(x=>x.split(","));return group===F?fel(a):a.filter(r=>group==="Alla"||grp(r[0])===group)};
+function next(){
+  if(!deck.length){
+    deck=list();
+    if(!deck.length)return setGroup("Alla");
+    for(let i=deck.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[deck[i],deck[j]]=[deck[j],deck[i]]}
+    if(cur&&deck[0][0]===cur[0])deck.push(deck.shift());
+  }
+  cur=deck.shift();done=dirty=false;$("grp").textContent="";
+  $("verb").textContent=cur[0];
+  $("tr").innerHTML=`${T[cur[0]][0]}<br><span lang="th">${T[cur[0]][1]}</span>`;
+  $("fields").innerHTML=L[lang].h.slice(1).map(h=>`<label>${h}<input autocapitalize="off" autocorrect="off" spellcheck="false"><small></small></label>`).join("");
+  $("go").textContent="Rätta";$("show").hidden=false;
+  $("fields").querySelector("input").focus({preventScroll:true});
+}
+function check(reveal){
+  let good=true;
+  $("fields").querySelectorAll("input").forEach((i,k)=>{
+    const a=cur[k+1],v=i.value.trim().toLowerCase().replace(/\s+/g," ");
+    const ok=!reveal&&(v===a||a.split("/").includes(v));
+    if(!ok)good=false;
+    const s=i.nextElementSibling;
+    s.className=ok?"ok":"no";s.textContent=ok?"Rätt":"Rätt svar: "+a;
+  });
+  if(!done){total++;missed=missed.filter(m=>m[0]!==cur[0]);if(good)right++;else{missed.push(cur);deck.splice(4,0,cur)}
+    const n=(err[cur[0]]||0)+(good?-1:1);if(n>0)err[cur[0]]=n;else delete err[cur[0]];
+    try{localStorage.setItem("verbfel",JSON.stringify(err))}catch(e){}}
+  done=true;dirty=false;
+  $("grp").textContent="Verbet "+cur[0]+" hör till: "+grp(cur[0]);
+  $("score").textContent=`${right} av ${total} verb helt rätt. ${missed.length} att repetera. ${deck.length} kvar i omgången.`;
+  $("go").textContent="Nästa verb";$("show").hidden=true;$("go").focus();
+}
+function setGroup(g){
+  if(g===F&&!Object.keys(err).length){$("score").textContent="Inga fel sparade än. Öva en stund först.";return}
+  group=g;deck=[];cur=null;$("dl").hidden=!downloads||g!==F;right=total=0;missed=[];
+  [...$("groups").children].forEach(b=>b.setAttribute("aria-pressed",b.textContent===g));
+  $("table").innerHTML="<tr>"+[L[lang].h[0],"engelska","thai",...L[lang].h.slice(1),"grupp"].map(h=>`<th>${h}</th>`).join("")+"</tr>"+list().map(r=>"<tr>"+[r[0],...T[r[0]],...r.slice(1),grp(r[0])].map(c=>`<td>${c}</td>`).join("")+"</tr>").join("");
+  $("score").textContent=list().length+" verb i urvalet. Skriv formerna och tryck Enter.";
+  next();
+}
+["Alla",...Object.keys(G),F].forEach(g=>{const b=document.createElement("button");b.textContent=g;b.onclick=()=>setGroup(g);$("groups").append(b)});
+$("fields").oninput=()=>{if(done){dirty=true;$("go").textContent="Rätta igen"}};
+$("f").onsubmit=e=>{e.preventDefault();done&&!dirty?next():check(false)};
+$("show").onclick=()=>check(true);
+function zip(files){
+  const enc=new TextEncoder(),parts=[],dir=[];let off=0;
+  const crc=b=>{let c=~0;for(const x of b){c^=x;for(let k=0;k<8;k++)c=c>>>1^(c&1?0xEDB88320:0)}return ~c>>>0};
+  const rec=(n,v)=>{const a=new Uint8Array(n),d=new DataView(a.buffer);for(const [p,s,x] of v)s===2?d.setUint16(p,x,true):d.setUint32(p,x,true);return a};
+  for(const [name,text] of files){
+    const n=enc.encode(name),b=enc.encode(text),c=crc(b);
+    const m=[[14,4,c],[18,4,b.length],[22,4,b.length],[26,2,n.length]];
+    parts.push(rec(30,[[0,4,0x04034b50],[4,2,20],...m]),n,b);
+    dir.push(rec(46,[[0,4,0x02014b50],[4,2,20],[6,2,20],...m.map(([p,s,x])=>[p+2,s,x]),[42,4,off]]),n);
+    off+=30+n.length+b.length;
+  }
+  const size=dir.reduce((s,a)=>s+a.length,0);
+  return new Blob([...parts,...dir,rec(22,[[0,4,0x06054b50],[8,2,files.length],[10,2,files.length],[12,4,size],[16,4,off]])],{type:"application/vnd.openxmlformats-officedocument.wordprocessingml.document"});
+}
+function docx(rows){
+  const esc=s=>String(s).replace(/&/g,"&amp;").replace(/</g,"&lt;").replace(/>/g,"&gt;");
+  const p=(t,b)=>`<w:p><w:r>${b?"<w:rPr><w:b/></w:rPr>":""}<w:t xml:space="preserve">${esc(t)}</w:t></w:r></w:p>`;
+  const tr=(r,i)=>"<w:tr>"+r.map(c=>`<w:tc><w:tcPr><w:tcW w:w="0" w:type="auto"/></w:tcPr>${p(c,!i)}</w:tc>`).join("")+"</w:tr>";
+  const edges=["top","left","bottom","right","insideH","insideV"].map(e=>`<w:${e} w:val="single" w:sz="4" w:color="999999"/>`).join("");
+  const body=p("Mina vanligaste fel",true)+`<w:tbl><w:tblPr><w:tblW w:w="5000" w:type="pct"/><w:tblBorders>${edges}</w:tblBorders></w:tblPr><w:tblGrid>${"<w:gridCol/>".repeat(rows[0].length)}</w:tblGrid>${rows.map(tr).join("")}</w:tbl><w:p/><w:sectPr><w:pgSz w:w="16838" w:h="11906" w:orient="landscape"/><w:pgMar w:top="850" w:right="850" w:bottom="850" w:left="850"/></w:sectPr>`;
+  const x='<?xml version="1.0" encoding="UTF-8" standalone="yes"?>';
+  return zip([
+    ["[Content_Types].xml",x+'<Types xmlns="http://schemas.openxmlformats.org/package/2006/content-types"><Default Extension="rels" ContentType="application/vnd.openxmlformats-package.relationships+xml"/><Default Extension="xml" ContentType="application/xml"/><Override PartName="/word/document.xml" ContentType="application/vnd.openxmlformats-officedocument.wordprocessingml.document.main+xml"/></Types>'],
+    ["_rels/.rels",x+'<Relationships xmlns="http://schemas.openxmlformats.org/package/2006/relationships"><Relationship Id="rId1" Type="http://schemas.openxmlformats.org/officeDocument/2006/relationships/officeDocument" Target="word/document.xml"/></Relationships>'],
+    ["word/document.xml",x+`<w:document xmlns:w="http://schemas.openxmlformats.org/wordprocessingml/2006/main"><w:body>${body}</w:body></w:document>`]]);
+}
+downloads={save:({filename,data})=>{const l=document.createElement("a");l.href=URL.createObjectURL(data);l.download=filename;document.body.append(l);l.click();l.remove();setTimeout(()=>URL.revokeObjectURL(l.href),10000)}};
+$("dl").onclick=async()=>{
+  const rows=L[lang].v.split(";").map(x=>x.split(",")).filter(r=>err[r[0]]).sort((a,b)=>err[b[0]]-err[a[0]])
+    .map(r=>[r[0],...T[r[0]],...r.slice(1),grp(r[0]),err[r[0]]]);
+  if(!rows.length){$("score").textContent="Inga fel att spara.";return}
+  try{await downloads.save({filename:"mina-vanligaste-fel.docx",data:docx([["infinitiv","engelska","thai",...L[lang].h.slice(1),"grupp","antal fel"],...rows])})}
+  catch(e){$("score").textContent="Filen sparades inte."}
+};
+setGroup(group);
+if("speechSynthesis" in window){
+  const lyssna=document.createElement("button");
+  lyssna.type="button";
+  lyssna.textContent="🔊 Lyssna";
+  lyssna.onclick=()=>{
+    const u=new SpeechSynthesisUtterance(done?cur.join(", ").replaceAll("/",", "):cur[0]);
+    u.lang="sv-SE";
+    u.rate=0.8;
+    const rost=speechSynthesis.getVoices().find(v=>v.lang.startsWith("sv"));
+    if(rost)u.voice=rost;
+    speechSynthesis.cancel();
+    speechSynthesis.speak(u);
+  };
+  $("verb").after(lyssna);
+}
+function laddaCSV(text){
+  const rows=text.replace(/^\uFEFF/,"").split(/\r?\n/)
+    .map(r=>r.split(r.includes(";")?";":",").map(c=>c.trim().replace(/[<>;"]/g,"").replace(/,/g,"/")))
+    .filter(r=>r.length>=8&&r[0]&&r[0].toLowerCase()!=="infinitiv");
+  if(!rows.length){$("score").textContent="Hittade inga verb i filen.";return}
+  L[lang].h=["infinitiv","presens","preteritum","supinum","imperativ"];
+  L[lang].v=rows.map(r=>r.slice(0,5).join(",").toLowerCase()).join(";");
+  Object.keys(G).forEach(k=>delete G[k]);
+  rows.forEach(r=>{
+    const v=r[0].toLowerCase(),k="Grupp "+r[5];
+    T[v]=[r[7],r[6]];
+    G[k]=G[k]?G[k]+","+v:v;
+  });
+  $("groups").innerHTML="";
+  ["Alla",...Object.keys(G).sort(),F].forEach(g=>{
+    const b=document.createElement("button");
+    b.textContent=g;b.onclick=()=>setGroup(g);$("groups").append(b);
+  });
+  setGroup("Alla");
+}
+fetch("verb.csv").then(r=>r.ok?r.text():Promise.reject()).then(laddaCSV).catch(()=>{});
+</script>
+</body>
+</html>
