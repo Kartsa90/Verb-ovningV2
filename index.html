@@ -158,11 +158,7 @@ function laddaCSV(text){
   });
   setGroup("Alla");
 }
-const fil=document.createElement("input");
-fil.type="file";fil.accept=".csv";
-fil.onchange=()=>fil.files[0]?.text().then(laddaCSV);
-$("groups").before("Välj CSV-fil med verb:",fil);
-fetch("verb.csv").then(r=>r.ok?r.text():Promise.reject()).then(laddaCSV).catch(()=>{});
+fetch("verbs.csv").then(r=>r.ok?r.text():Promise.reject()).then(laddaCSV).catch(()=>{});
 </script>
 </body>
 </html>
