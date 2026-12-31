@@ -69,7 +69,7 @@ function next(){
   }
   cur=deck.shift();done=dirty=false;$("grp").textContent="";
   $("verb").textContent=cur[0];
-  $("tr").innerHTML=`${T[cur[0]][0]}<br><span lang="th">${T[cur[0]][1]}</span>`;
+  $("tr").innerHTML=`<span class="en">${T[cur[0]][0]}</span><span class="th" lang="th">${T[cur[0]][1]}</span>`;
   $("fields").innerHTML=L[lang].h.slice(1).map(h=>`<label>${h}<input autocapitalize="off" autocorrect="off" spellcheck="false"><small></small></label>`).join("");
   $("go").textContent="Rätta";$("show").hidden=false;
   $("fields").querySelector("input").focus({preventScroll:true});
@@ -138,6 +138,21 @@ $("dl").onclick=async()=>{
   catch(e){$("score").textContent="Filen sparades inte."}
 };
 setGroup(group);
+  const stil=document.createElement("style");
+stil.textContent='#tr span{display:block}#tr[data-visa="th"] .en,#tr[data-visa="en"] .th,#tr[data-visa="ingen"] span{display:none}';
+document.head.append(stil);
+
+const val=document.createElement("select");
+val.style.cssText="font:inherit;padding:.4rem;margin:.5rem 0";
+[["båda","Visa båda"],["th","Visa thai"],["en","Visa engelska"],["ingen","Dölj båda"]]
+  .forEach(([v,t])=>val.add(new Option(t,v)));
+try{val.value=localStorage.getItem("visa")||"båda"}catch(e){}
+$("tr").dataset.visa=val.value;
+val.onchange=()=>{
+  $("tr").dataset.visa=val.value;
+  try{localStorage.setItem("visa",val.value)}catch(e){}
+};
+$("tr").before(val);
 function laddaCSV(text){
   const rows=text.replace(/^\uFEFF/,"").split(/\r?\n/)
     .map(r=>r.split(r.includes(";")?";":",").map(c=>c.trim().replace(/[<>;"]/g,"").replace(/,/g,"/")))
